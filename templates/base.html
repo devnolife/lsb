@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Watermarking Bahan Ajar Digital{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-layout.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if request.endpoint == 'security' %}security-page{% endif %}">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" title="Buka menu navigasi" aria-label="Buka menu navigasi">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="mobile-logo">
+            <i class="fas fa-qrcode"></i>
+            <span>Watermarking</span>
+        </div>
+        <div class="mobile-user">
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="main-layout">
+        <!-- Enhanced Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Watermarking</h1>
+                        <p>Bahan Ajar Digital</p>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose" title="Tutup menu navigasi" aria-label="Tutup menu navigasi">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Progress Indicator -->
+            <div class="workflow-progress">
+                <div class="progress-steps">
+                    <div class="progress-step {% if request.endpoint == 'index' %}active{% elif request.endpoint in ['embed', 'validate'] %}completed{% endif %}">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Buat QR</div>
+                    </div>
+                    <div class="progress-step {% if request.endpoint == 'embed' %}active{% elif request.endpoint == 'validate' %}completed{% endif %}">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Embed</div>
+                    </div>
+                    <div class="progress-step {% if request.endpoint == 'validate' %}active{% endif %}">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Validasi</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-section-title">Alur Kerja Utama</span>
+                    <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" data-step="1">
+                        <div class="nav-icon">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="nav-content">
+                            <span class="nav-title">Buat QR Code</span>
+                            <span class="nav-desc">Generate QR dengan opsi lanjutan</span>
+                        </div>
+                        <div class="nav-badge">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('embed') }}" class="nav-link {% if request.endpoint == 'embed' %}active{% endif %}" data-step="2">
+                        <div class="nav-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="nav-content">
+                            <span class="nav-title">Sematkan Watermark</span>
+                            <span class="nav-desc">Integrasikan QR ke dokumen</span>
+                        </div>
+                        <div class="nav-badge">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('validate') }}" class="nav-link {% if request.endpoint == 'validate' %}active{% endif %}" data-step="3">
+                        <div class="nav-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="nav-content">
+                            <span class="nav-title">Validasi Dokumen</span>
+                            <span class="nav-desc">Verifikasi keaslian watermark</span>
+                        </div>
+                        <div class="nav-badge">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </a>
+                </div>
+            </nav>
+            
+            <!-- Quick Stats -->
+            <div class="sidebar-stats">
+                <div class="stats-header">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Statistik Sesi</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="qrGenerated">0</div>
+                        <div class="stat-label">QR Dibuat</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="docsProcessed">0</div>
+                        <div class="stat-label">Dokumen</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="creator-info">
+                    <div class="creator-avatar">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="creator-details">
+                        <p class="creator-name">Arikal Khairat</p>
+                        <p class="creator-role">Guru Pintar</p>
+                    </div>
+                </div>
+                <div class="app-version">
+                    <span>v2.0.1</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Enhanced Content Header -->
+            <div class="content-header">
+                <div class="page-breadcrumb">
+                    <a href="{{ url_for('index') }}" class="breadcrumb-item {% if request.endpoint == 'index' %}active{% endif %}">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    {% if request.endpoint != 'index' %}
+                        <i class="fas fa-chevron-right breadcrumb-separator"></i>
+                        <span class="breadcrumb-item active">
+                            {% if request.endpoint == 'embed' %}
+                                <i class="fas fa-shield-alt"></i> Embed Watermark
+                            {% elif request.endpoint == 'validate' %}
+                                <i class="fas fa-search"></i> Validasi Dokumen
+                            {% elif request.endpoint == 'security' %}
+                                <i class="fas fa-lock"></i> Keamanan
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="page-header-content">
+                    <div class="page-title-section">
+                        <h1 class="page-title">
+                            {% if request.endpoint == 'index' %}
+                                <div class="title-icon">
+                                    <i class="fas fa-qrcode"></i>
+                                </div>
+                                <div class="title-text">
+                                    <span class="title-main">Generator QR Code</span>
+                                    <span class="title-sub">Langkah 1 dari 3</span>
+                                </div>
+                            {% elif request.endpoint == 'embed' %}
+                                <div class="title-icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </div>
+                                <div class="title-text">
+                                    <span class="title-main">Sematkan Watermark</span>
+                                    <span class="title-sub">Langkah 2 dari 3</span>
+                                </div>
+                            {% elif request.endpoint == 'validate' %}
+                                <div class="title-icon">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <div class="title-text">
+                                    <span class="title-main">Validasi Dokumen</span>
+                                    <span class="title-sub">Langkah 3 dari 3</span>
+                                </div>
+                            {% elif request.endpoint == 'security' %}
+                                <div class="title-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <div class="title-text">
+                                    <span class="title-main">Keamanan</span>
+                                    <span class="title-sub">Pengaturan Lanjutan</span>
+                                </div>
+                            {% endif %}
+                        </h1>
+                        
+                        <div class="page-description">
+                            {% if request.endpoint == 'index' %}
+                                Buat QR Code kustom dengan analisis real-time dan optimasi steganografi untuk watermarking dokumen
+                            {% elif request.endpoint == 'embed' %}
+                                Integrasikan QR code secara aman ke dalam dokumen menggunakan teknologi LSB steganografi
+                            {% elif request.endpoint == 'validate' %}
+                                Verifikasi keaslian dokumen dan ekstrak informasi watermark tersembunyi dari gambar
+                            {% elif request.endpoint == 'security' %}
+                                Kelola fitur keamanan lanjutan dan binding dokumen untuk proteksi tambahan
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="page-actions">
+                        {% if request.endpoint == 'index' %}
+                            <button class="btn btn-outline" onclick="showQRTips()">
+                                <i class="fas fa-lightbulb"></i>
+                                Tips
+                            </button>
+                            <button class="btn btn-outline" onclick="showQRHistory()">
+                                <i class="fas fa-history"></i>
+                                Riwayat
+                            </button>
+                        {% elif request.endpoint == 'embed' %}
+                            <button class="btn btn-outline" onclick="showEmbedGuide()">
+                                <i class="fas fa-question-circle"></i>
+                                Panduan
+                            </button>
+                        {% elif request.endpoint == 'validate' %}
+                            <button class="btn btn-outline" onclick="showValidationHelp()">
+                                <i class="fas fa-info-circle"></i>
+                                Bantuan
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Body with Scroll Indicator -->
+            <div class="content-body">
+                <div class="scroll-indicator" id="scrollIndicator"></div>
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+        <!-- Mobile Bottom Navigation -->
+        <nav class="mobile-bottom-nav">
+            <a href="{{ url_for('index') }}" class="mobile-nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                <i class="fas fa-qrcode"></i>
+                <span>QR Code</span>
+            </a>
+            <a href="{{ url_for('embed') }}" class="mobile-nav-item {% if request.endpoint == 'embed' %}active{% endif %}">
+                <i class="fas fa-shield-alt"></i>
+                <span>Embed</span>
+            </a>
+            <a href="{{ url_for('validate') }}" class="mobile-nav-item {% if request.endpoint == 'validate' %}active{% endif %}">
+                <i class="fas fa-search"></i>
+                <span>Validasi</span>
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text">Memproses...</div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/progress-utils.js') }}"></script>
+    
+    <!-- Enhanced Base JavaScript -->
+    <script>
+        // Enhanced Mobile Navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const sidebarClose = document.getElementById('sidebarClose');
+            const sidebar = document.getElementById('sidebar');
+            const scrollIndicator = document.getElementById('scrollIndicator');
+            
+            // Mobile menu toggle
+            if (mobileMenuToggle) {
+                mobileMenuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('mobile-open');
+                    document.body.classList.toggle('sidebar-open');
+                });
+            }
+            
+            // Sidebar close
+            if (sidebarClose) {
+                sidebarClose.addEventListener('click', function() {
+                    sidebar.classList.remove('mobile-open');
+                    document.body.classList.remove('sidebar-open');
+                });
+            }
+            
+            // Scroll indicator
+            if (scrollIndicator) {
+                const contentBody = document.querySelector('.content-body');
+                contentBody.addEventListener('scroll', function() {
+                    const scrollPercentage = (contentBody.scrollTop / (contentBody.scrollHeight - contentBody.clientHeight)) * 100;
+                    scrollIndicator.style.width = scrollPercentage + '%';
+                });
+            }
+            
+            // Auto-close sidebar on mobile when clicking nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.remove('mobile-open');
+                        document.body.classList.remove('sidebar-open');
+                    }
+                });
+            });
+            
+            // Initialize session stats (mock data)
+            updateSessionStats();
+        });
+        
+        function updateSessionStats() {
+            // This would typically fetch real data from the backend
+            const qrGenerated = localStorage.getItem('qrGenerated') || 0;
+            const docsProcessed = localStorage.getItem('docsProcessed') || 0;
+            
+            document.getElementById('qrGenerated').textContent = qrGenerated;
+            document.getElementById('docsProcessed').textContent = docsProcessed;
+        }
+        
+        function incrementQRCount() {
+            const current = parseInt(localStorage.getItem('qrGenerated') || 0);
+            localStorage.setItem('qrGenerated', current + 1);
+            updateSessionStats();
+        }
+        
+        function incrementDocCount() {
+            const current = parseInt(localStorage.getItem('docsProcessed') || 0);
+            localStorage.setItem('docsProcessed', current + 1);
+            updateSessionStats();
+        }
+        
+        // Quick action functions
+        function showQRTips() {
+            // Implementation for QR tips modal
+            console.log('Show QR Tips');
+        }
+        
+        function showQRHistory() {
+            // Implementation for QR history modal
+            console.log('Show QR History');
+        }
+        
+        function showEmbedGuide() {
+            // Implementation for embed guide
+            console.log('Show Embed Guide');
+        }
+        
+        function showValidationHelp() {
+            // Implementation for validation help
+            console.log('Show Validation Help');
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

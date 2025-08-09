@@ -1,0 +1,3805 @@
+{% extends "base.html" %}
+
+{% block title %}Sematkan Dokumen Aman - Watermarking Bahan Ajar Digital{% endblock %}
+
+{% block content %}
+<!-- Modern Vertical Layout -->
+<div class="embed-vertical-layout">
+    <!-- Sticky Progress Header -->
+    <div class="progress-header-sticky">
+        <div class="container-wrapper">
+            <div class="workflow-progress-modern">
+                <div class="workflow-steps-horizontal">
+                    <div class="step-modern completed">
+                        <div class="step-circle">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-title">QR Code</span>
+                            <span class="step-desc">Generate atau Upload</span>
+                        </div>
+                    </div>
+                    <div class="step-connector-modern"></div>
+                    <div class="step-modern active">
+                        <div class="step-circle">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-title">Embed Watermark</span>
+                            <span class="step-desc">Integrasikan ke Dokumen</span>
+                        </div>
+                    </div>
+                    <div class="step-connector-modern"></div>
+                    <div class="step-modern">
+                        <div class="step-circle">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-title">Download</span>
+                            <span class="step-desc">Hasil Watermarking</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Overall Progress Bar -->
+                <div class="overall-progress">
+                    <div class="progress-bar-modern">
+                        <div class="progress-fill-modern" style="width: 66%;"></div>
+                    </div>
+                    <div class="progress-text-modern">
+                        <span class="progress-current">Langkah 2</span> dari <span class="progress-total">3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="container-wrapper">
+        <div class="embed-content-vertical">
+            <!-- Quick Status Overview Card -->
+            <div class="status-overview-card">
+                <div class="card-header-modern">
+                    <div class="card-icon-modern">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="card-title-modern">
+                        <h3>Status Proses Embedding</h3>
+                        <p>Pantau progress dan kelengkapan setiap langkah</p>
+                    </div>
+                    <div class="card-badge-modern" id="overallStatus">
+                        <span class="status-indicator preparing">Mempersiapkan</span>
+                    </div>
+                </div>
+                
+                <div class="status-grid-modern">
+                    <div class="status-item-modern" id="statusDocument">
+                        <div class="status-icon-modern pending">
+                            <i class="fas fa-file-upload"></i>
+                        </div>
+                        <div class="status-content-modern">
+                            <span class="status-title-modern">Upload Dokumen</span>
+                            <span class="status-desc-modern">Menunggu file dokumen</span>
+                        </div>
+                        <div class="status-check-modern">
+                            <i class="fas fa-clock text-muted"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item-modern" id="statusQR">
+                        <div class="status-icon-modern pending">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <div class="status-content-modern">
+                            <span class="status-title-modern">Konfigurasi QR</span>
+                            <span class="status-desc-modern">Buat atau upload QR Code</span>
+                        </div>
+                        <div class="status-check-modern">
+                            <i class="fas fa-clock text-muted"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item-modern" id="statusSecurity">
+                        <div class="status-icon-modern ready">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="status-content-modern">
+                            <span class="status-title-modern">Keamanan</span>
+                            <span class="status-desc-modern">Opsi binding dokumen</span>
+                        </div>
+                        <div class="status-check-modern">
+                            <i class="fas fa-check-circle text-success"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="status-item-modern" id="statusProcess">
+                        <div class="status-icon-modern disabled">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="status-content-modern">
+                            <span class="status-title-modern">Proses Embedding</span>
+                            <span class="status-desc-modern">Siap untuk dijalankan</span>
+                        </div>
+                        <div class="status-check-modern">
+                            <i class="fas fa-pause-circle text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Embedding Form -->
+            <div class="embedding-form-card">
+                <form id="embedForm" class="modern-form">
+            <!-- Document Upload Section -->
+            <div class="form-section" data-section="document">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h4><i class="fas fa-file-text"></i> Langkah 1: Unggah Dokumen</h4>
+                        <span class="section-badge">Wajib</span>
+                    </div>
+                    <div class="section-status" id="documentStatus">
+                        <i class="fas fa-clock text-warning"></i>
+                        <span>Menunggu file</span>
+                    </div>
+                </div>
+                <div class="section-description">
+                    <p>Upload dokumen DOCX atau PDF yang akan diberi watermark. Pastikan dokumen mengandung gambar untuk proses embedding.</p>
+                </div>
+                
+                
+                <div class="form-group">
+                    <label class="form-label">Dokumen (DOCX/PDF)</label>
+                    <div class="file-upload">
+                        <input type="file" id="documentFile" name="documentFile" 
+                               accept=".docx,.pdf" class="file-upload-input" required>
+                        <label for="documentFile" class="file-upload-label">
+                            <i class="fas fa-file-text"></i>
+                            <span>Pilih dokumen DOCX atau PDF...</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Document Preview and Image Status -->
+                    <div class="document-preview" id="documentPreview" style="display: none;">
+                        <div class="preview-header">
+                            <i class="fas fa-file-alt"></i>
+                            <span class="preview-filename" id="previewFilename"></span>
+                            <span class="preview-size" id="previewSize"></span>
+                        </div>
+                        
+                        <!-- Image Status Indicator -->
+                        <div class="image-status" id="imageStatus">
+                            <div class="status-checking" id="statusChecking" style="display: none;">
+                                <div class="status-icon">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                <div class="status-content">
+                                    <div class="status-title">Memeriksa Gambar...</div>
+                                    <div class="status-description">Menganalisis konten dokumen untuk gambar yang dapat diproses</div>
+                                </div>
+                            </div>
+                            
+                            <div class="status-has-images" id="statusHasImages" style="display: none;">
+                                <div class="status-icon">
+                                    <i class="fas fa-images"></i>
+                                </div>
+                                <div class="status-content">
+                                    <div class="status-title">✓ Dokumen Mengandung Gambar</div>
+                                    <div class="status-description">Ditemukan <span id="imageCount">0</span> gambar yang dapat diproses untuk watermarking</div>
+                                </div>
+                            </div>
+                            
+                            <div class="status-no-images" id="statusNoImages" style="display: none;">
+                                <div class="status-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="status-content">
+                                    <div class="status-title">⚠ Tidak Ada Gambar Ditemukan</div>
+                                    <div class="status-description">Dokumen ini tidak mengandung gambar yang dapat diproses. Proses watermarking akan ditolak.</div>
+                                </div>
+                                <div class="status-actions">
+                                    <button type="button" class="btn-status-action" onclick="showImageRequirements()">
+                                        <i class="fas fa-info-circle"></i>
+                                        Lihat Persyaratan
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="status-error" id="statusError" style="display: none;">
+                                <div class="status-icon">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <div class="status-content">
+                                    <div class="status-title">Gagal Menganalisis Dokumen</div>
+                                    <div class="status-description" id="errorDescription">Terjadi kesalahan saat menganalisis dokumen</div>
+                                </div>
+                                <div class="status-actions">
+                                    <button type="button" class="btn-status-action" onclick="retryDocumentAnalysis()">
+                                        <i class="fas fa-redo"></i>
+                                        Coba Lagi
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Data Input Section -->
+            <div class="form-section" data-section="qr">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h4><i class="fas fa-qrcode"></i> Langkah 2: Konfigurasi QR Code</h4>
+                        <span class="section-badge">Wajib</span>
+                    </div>
+                    <div class="section-status" id="qrStatus">
+                        <i class="fas fa-clock text-warning"></i>
+                        <span>Menunggu konfigurasi</span>
+                    </div>
+                </div>
+                <div class="section-description">
+                    <p>Buat QR Code baru dari teks atau upload file QR yang sudah ada. QR Code ini akan disematkan ke dalam gambar dokumen.</p>
+                </div>
+                
+                <!-- QR Input Mode Selector -->
+                <div class="form-group">
+                    <label class="form-label">Mode Input QR</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="qrInputMode" value="text" checked>
+                            <span class="radio-indicator"></span>
+                            <span>Buat dari Teks</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="qrInputMode" value="file">
+                            <span class="radio-indicator"></span>
+                            <span>Unggah File QR</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- QR Data Text Input -->
+                <div class="form-group" id="qrTextSection">
+                    <label class="form-label">Data QR Code</label>
+                    <textarea id="qrData" name="qrData" class="form-textarea" 
+                              placeholder="Masukkan teks atau URL untuk QR code Anda..." 
+                              rows="3"></textarea>
+                    <div class="input-helper">
+                        <div class="capacity-info">
+                            <span id="charCount">0</span> karakter
+                            <span id="capacityAnalysis"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR File Upload -->
+                <div class="form-group" id="qrFileSection" style="display: none;">
+                    <label class="form-label">File PNG QR Code</label>
+                    <div class="file-upload">
+                        <input type="file" id="qrFile" name="qrFile" 
+                               accept=".png" class="file-upload-input">
+                        <label for="qrFile" class="file-upload-label">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Pilih file PNG QR Code...</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Real-time QR Preview -->
+                <div class="qr-preview-section" id="qrPreviewSection">
+                    <label class="form-label">Pratinjau QR Code</label>
+                    <div class="qr-preview-container">
+                        <div id="qrPreview" class="qr-preview-placeholder">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Pratinjau QR akan muncul di sini</span>
+                        </div>
+                        <div class="qr-info" id="qrInfo">
+                            <div class="qr-stats">
+                                <span>Versi: <span id="qrVersion">-</span></span>
+                                <span>Ukuran: <span id="qrSize">-</span></span>
+                                <span>Koreksi Kesalahan: <span id="qrErrorCorrection">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Options Section -->
+            <div class="form-section security-section" data-section="security">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h4><i class="fas fa-shield-alt"></i> Langkah 3: Opsi Keamanan</h4>
+                        <span class="section-badge optional">Opsional</span>
+                    </div>
+                    <div class="section-status" id="securityStatus">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Siap</span>
+                    </div>
+                </div>
+                <div class="section-description">
+                    <p>Aktifkan fitur keamanan lanjutan untuk mengikat QR Code secara khusus ke dokumen ini.</p>
+                </div>
+                
+                <div class="security-toggle">
+                    <div class="toggle-header">
+                        <label class="toggle-switch" for="enableSecurity">
+                            <input type="checkbox" id="enableSecurity" name="enableSecurity" value="true" aria-label="Aktifkan Pengikatan Dokumen">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <div class="toggle-label">
+                            <label for="enableSecurity" class="toggle-title">Aktifkan Pengikatan Dokumen</label>
+                            <span class="toggle-description">Ikat QR code secara aman ke dokumen spesifik ini</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Info for File Upload Mode -->
+                <div class="security-validation" id="securityValidation" style="display: none;">
+                    <div class="validation-notice">
+                        <div class="notice-icon">
+                            <i class="fas fa-shield-check"></i>
+                        </div>
+                        <div class="notice-content">
+                            <div class="notice-title">Validasi QR Code</div>
+                            <div class="notice-description">QR code yang diunggah akan divalidasi terhadap dokumen sebelum disematkan untuk memastikan integritas keamanan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Processing Section -->
+            <div class="form-actions">
+                <div class="action-summary">
+                    <h4><i class="fas fa-rocket"></i> Siap Memproses?</h4>
+                    <div class="summary-checklist">
+                        <div class="summary-item" id="summaryDocument">
+                            <i class="fas fa-times-circle text-danger"></i>
+                            <span>Dokumen belum dipilih</span>
+                        </div>
+                        <div class="summary-item" id="summaryQR">
+                            <i class="fas fa-times-circle text-danger"></i>
+                            <span>QR Code belum dikonfigurasi</span>
+                        </div>
+                        <div class="summary-item" id="summarySecurity">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span>Keamanan: Standard</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large" id="embedButton" disabled>
+                    <div class="btn-content">
+                    <i class="fas fa-cogs"></i>
+                        <span id="embedButtonText">Mulai Proses Embedding</span>
+                    </div>
+                    <div class="btn-progress" id="embedButtonProgress"></div>
+                </button>
+                
+                <div class="action-info">
+                    <p><i class="fas fa-info-circle"></i> Proses akan memakan waktu beberapa menit tergantung ukuran dokumen dan jumlah gambar.</p>
+                </div>
+            </div>
+        </form>
+            </div>
+            
+            <!-- Live Progress Monitoring -->
+            <div class="progress-monitoring-card" id="progressCard" style="display: none;">
+                <!-- Compatibility: Add old progressContainer ID for JavaScript -->
+                <div id="progressContainer" style="display: block;">
+                <div class="card-header-modern">
+                    <div class="card-icon-modern processing">
+                        <i class="fas fa-cogs fa-spin"></i>
+                    </div>
+                    <div class="card-title-modern">
+                        <h3>Memproses Watermarking</h3>
+                        <p>Proses embedding sedang berlangsung...</p>
+                    </div>
+                    <div class="card-badge-modern">
+                        <span class="status-indicator processing">Memproses</span>
+        </div>
+    </div>
+
+                <div class="progress-details-modern">
+                    <!-- Main Progress Bar -->
+                    <div class="main-progress-section">
+                        <div class="progress-info">
+                            <span class="progress-label" id="progressLabel">Mempersiapkan proses...</span>
+                            <span class="progress-percentage" id="progressPercentage">0%</span>
+                        </div>
+                        <div class="progress-bar-large">
+                            <div class="progress-fill-large" id="mainProgressFill"></div>
+                            <div class="progress-glow"></div>
+                        </div>
+                        <div class="progress-time-info">
+                            <span class="time-elapsed" id="timeElapsed">00:00</span>
+                            <span class="time-estimated" id="timeEstimated">Estimasi: --:--</span>
+                        </div>
+            </div>
+            
+                    <!-- Process Steps -->
+                    <div class="process-steps-modern">
+                        <div class="process-step-modern" id="stepQR">
+                            <div class="step-indicator-modern">
+                                <i class="fas fa-qrcode"></i>
+                </div>
+                            <div class="step-info-modern">
+                                <span class="step-name-modern">Generate QR Code</span>
+                                <span class="step-status-modern">Menunggu...</span>
+                    </div>
+                            <div class="step-progress-modern">
+                                <div class="mini-progress">
+                                    <div class="mini-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    </div>
+                    </div>
+                        
+                        <div class="process-step-modern" id="stepSecurity">
+                            <div class="step-indicator-modern">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="step-info-modern">
+                                <span class="step-name-modern">Terapkan Keamanan</span>
+                                <span class="step-status-modern">Menunggu...</span>
+                            </div>
+                            <div class="step-progress-modern">
+                                <div class="mini-progress">
+                                    <div class="mini-progress-fill" style="width: 0%;"></div>
+                                </div>
+                </div>
+            </div>
+
+                        <div class="process-step-modern" id="stepEmbed">
+                            <div class="step-indicator-modern">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            <div class="step-info-modern">
+                                <span class="step-name-modern">Embedding Watermark</span>
+                                <span class="step-status-modern">Menunggu...</span>
+                            </div>
+                            <div class="step-progress-modern">
+                                <div class="mini-progress">
+                                    <div class="mini-progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+        </div>
+        
+                        <div class="process-step-modern" id="stepFinalize">
+                            <div class="step-indicator-modern">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="step-info-modern">
+                                <span class="step-name-modern">Finalisasi</span>
+                                <span class="step-status-modern">Menunggu...</span>
+                            </div>
+                            <div class="step-progress-modern">
+                                <div class="mini-progress">
+                                    <div class="mini-progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Live Activity Log -->
+                    <div class="activity-log-modern">
+                        <div class="log-header">
+                            <i class="fas fa-terminal"></i>
+                            <span>Live Activity Log</span>
+                        </div>
+                        <div class="log-content" id="activityLog">
+                            <div class="log-entry">
+                                <span class="log-time">00:00:00</span>
+                                <span class="log-message">Sistem siap untuk memproses...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- JavaScript Compatibility Elements -->
+                <div class="progress-bar" id="embedProgress" style="display: none;">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-text" id="progressText" style="display: none;">Mempersiapkan...</div>
+                <div class="progress-steps" id="progressSteps" style="display: none;">
+                    <div class="step" id="step1">
+                        <div class="step-icon"><i class="fas fa-qrcode"></i></div>
+                        <span>Buat QR</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+                        <span>Terapkan Keamanan</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-icon"><i class="fas fa-image"></i></div>
+                        <span>Sematkan Watermark</span>
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="step-icon"><i class="fas fa-check"></i></div>
+                        <span>Selesai</span>
+                </div>
+            </div>
+
+                <div class="alert" id="embedAlert" style="display: none;"></div>
+                </div>
+        </div>
+        
+            <!-- Results Section -->
+            <div class="results-section-modern" id="resultsSection" style="display: none;">
+                <!-- Compatibility: Add old resultsPanel ID for JavaScript -->
+                <div id="resultsPanel" style="display: block;">
+            <div class="panel-header">
+                <div class="header-content">
+                    <div class="header-icon">
+                <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="header-text">
+                <h3>Hasil Pemrosesan</h3>
+                        <p>Watermark berhasil disematkan ke dokumen</p>
+                    </div>
+                </div>
+                <div class="panel-status">
+                    <span class="status-badge status-success">
+                        <i class="fas fa-check-circle"></i>
+                        Selesai
+                    </span>
+                    <div class="processing-time" id="processingTime">
+                        <i class="fas fa-clock"></i>
+                        <span>--:--</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="results-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalImages">0</div>
+                    <div class="stat-label">Gambar Diproses</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="avgPSNR">0</div>
+                    <div class="stat-label">Rata-rata PSNR</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="fileSize">0 MB</div>
+                    <div class="stat-label">Ukuran File</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="qualityScore">0%</div>
+                    <div class="stat-label">Kualitas</div>
+                </div>
+            </div>
+            
+            <!-- JavaScript Compatibility: Image Stats -->
+            <div id="embedImageStats" style="display: none;">
+                <div id="totalImagesCount">0</div>
+                <div id="processedImagesCount">0</div>
+            </div>
+            
+            <!-- Enhanced Tab Navigation -->
+            <div class="results-tab-nav">
+                <button class="results-tab-btn active" data-tab="overview">
+                    <div class="tab-icon">
+                    <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="tab-content">
+                        <span class="tab-title">Overview</span>
+                        <span class="tab-desc">Ringkasan hasil</span>
+                    </div>
+                    <div class="tab-badge" id="overviewBadge">✓</div>
+                </button>
+                <button class="results-tab-btn" data-tab="images">
+                    <div class="tab-icon">
+                    <i class="fas fa-images"></i>
+                    </div>
+                    <div class="tab-content">
+                        <span class="tab-title">Gambar</span>
+                        <span class="tab-desc">Perbandingan visual</span>
+                    </div>
+                    <div class="tab-badge" id="imagesBadge">0</div>
+                </button>
+                <button class="results-tab-btn" data-tab="metrics">
+                    <div class="tab-icon">
+                    <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="tab-content">
+                        <span class="tab-title">Metrik</span>
+                        <span class="tab-desc">PSNR & MSE</span>
+                    </div>
+                    <div class="tab-badge" id="metricsBadge">📊</div>
+                </button>
+                <button class="results-tab-btn" data-tab="download">
+                    <div class="tab-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <div class="tab-content">
+                        <span class="tab-title">Download</span>
+                        <span class="tab-desc">File & laporan</span>
+                    </div>
+                    <div class="tab-badge" id="downloadBadge">📁</div>
+                </button>
+            </div>
+            
+            <!-- Tab Contents -->
+            <div class="results-tab-content">
+                
+                <!-- Enhanced Overview Tab -->
+                <div class="results-tab-pane active" id="tab-overview">
+                    <div class="overview-hero">
+                        <div class="hero-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="hero-content">
+                            <h3>Watermark Berhasil Disematkan!</h3>
+                            <p>Dokumen Anda telah diproses dan QR Code telah terintegrasi dengan aman menggunakan teknologi LSB steganografi.</p>
+                        </div>
+                        <div class="hero-actions">
+                            <button class="btn btn-primary" onclick="downloadMainFile()">
+                                <i class="fas fa-download"></i>
+                                Download Dokumen
+                            </button>
+                            <button class="btn btn-outline" onclick="showShareOptions()">
+                                <i class="fas fa-share-alt"></i>
+                                Bagikan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overview-cards">
+                        <!-- Document Info Card -->
+                        <div class="overview-card document-card">
+                            <div class="card-header">
+                            <div class="card-icon">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <div class="card-title">
+                                    <h4>Informasi Dokumen</h4>
+                                    <span class="card-subtitle">Detail file hasil</span>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <div class="info-grid" id="documentInfo">
+                                    <div class="info-item">
+                                        <span class="info-label">Nama File:</span>
+                                        <span class="info-value" id="fileName">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Ukuran:</span>
+                                        <span class="info-value" id="fileSize">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Format:</span>
+                                        <span class="info-value" id="fileFormat">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Status:</span>
+                                        <span class="info-value status-success">✓ Terproteksi</span>
+                                    </div>
+                                </div>
+                                <div class="download-section">
+                                <div class="download-links" id="embedDownload"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Info Card -->
+                        <div class="overview-card qr-card">
+                            <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-qrcode"></i>
+                                </div>
+                                <div class="card-title">
+                                    <h4>QR Code Terintegrasi</h4>
+                                    <span class="card-subtitle">Detail QR yang disematkan</span>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <div class="qr-preview-section">
+                                    <div class="qr-thumbnail" id="qrThumbnail">
+                                        <i class="fas fa-qrcode"></i>
+                                    </div>
+                                    <div class="qr-details">
+                                <div class="qr-result-info" id="qrResultInfo"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Security & Process Card -->
+                        <div class="overview-card security-card" id="securityCard">
+                            <div class="card-header">
+                            <div class="card-icon">
+                                    <i class="fas fa-shield-check"></i>
+                                </div>
+                                <div class="card-title">
+                                    <h4>Keamanan & Proses</h4>
+                                    <span class="card-subtitle">Detail embedding</span>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <div class="security-badges">
+                                    <div class="security-badge">
+                                        <i class="fas fa-lock"></i>
+                                        <span>LSB Steganografi</span>
+                                    </div>
+                                    <div class="security-badge">
+                                        <i class="fas fa-eye-slash"></i>
+                                        <span>Tidak Terlihat</span>
+                                    </div>
+                                    <div class="security-badge" id="bindingBadge" style="display: none;">
+                                        <i class="fas fa-link"></i>
+                                        <span>Document Binding</span>
+                                    </div>
+                                </div>
+                                <div class="security-result-info" id="securityResultInfo"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Images Tab -->
+                <div class="results-tab-pane" id="tab-images">
+                    <div class="images-tab-header">
+                        <div class="images-stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="totalImagesCount">0</span>
+                                <span class="stat-label">Total Gambar</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="processedImagesCount">0</span>
+                                <span class="stat-label">Berhasil Diproses</span>
+                            </div>
+                        </div>
+                        
+                        <div class="images-controls">
+                            <button type="button" class="view-toggle-btn active" id="gridViewNormal">
+                                <i class="fas fa-th"></i>
+                                Normal
+                            </button>
+                            <button type="button" class="view-toggle-btn" id="gridViewCompact">
+                                <i class="fas fa-th-large"></i>
+                                Compact
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-grid-wrapper">
+                        <div class="grid-nav-buttons grid-nav-left">
+                            <button type="button" class="grid-nav-btn" id="gridNavLeft" disabled title="Geser ke kiri">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="results-grid" id="processedImagesGrid">
+                            <div class="results-grid-loading" id="gridLoading" style="display: none;">
+                                <div class="grid-loading-spinner"></div>
+                                <span>Memproses gambar...</span>
+                            </div>
+                            
+                            <div class="results-grid-empty" id="gridEmpty">
+                                <i class="fas fa-image"></i>
+                                <h4>Belum ada gambar yang diproses</h4>
+                                <p>Gambar akan muncul setelah proses embedding selesai</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-nav-buttons grid-nav-right">
+                            <button type="button" class="grid-nav-btn" id="gridNavRight" disabled title="Geser ke kanan">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Metrics Tab -->
+                <div class="results-tab-pane" id="tab-metrics">
+                    <div class="metrics-container">
+                        <div class="metrics-header">
+                            <h4><i class="fas fa-chart-line"></i> Analisis Kualitas Steganografi</h4>
+                            <p>Metrik untuk mengukur kualitas watermark yang tidak terlihat</p>
+                        </div>
+                        
+                        <div class="metrics-overview">
+                            <div class="metric-card">
+                                <div class="metric-icon psnr">
+                                    <i class="fas fa-signal"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="avgPSNRValue">--</div>
+                                    <div class="metric-label">Rata-rata PSNR</div>
+                                    <div class="metric-desc">Peak Signal-to-Noise Ratio</div>
+                                </div>
+                                <div class="metric-status" id="psnrStatus">
+                                    <span class="status-badge">Mengukur...</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card">
+                                <div class="metric-icon mse">
+                                    <i class="fas fa-calculator"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="avgMSEValue">--</div>
+                                    <div class="metric-label">Rata-rata MSE</div>
+                                    <div class="metric-desc">Mean Squared Error</div>
+                                </div>
+                                <div class="metric-status" id="mseStatus">
+                                    <span class="status-badge">Mengukur...</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card">
+                                <div class="metric-icon quality">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <div class="metric-value" id="qualityRating">--</div>
+                                    <div class="metric-label">Rating Kualitas</div>
+                                    <div class="metric-desc">Excellent | Good | Fair</div>
+                                </div>
+                                <div class="metric-status" id="qualityStatus">
+                                    <span class="status-badge">Menghitung...</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="metrics-detailed">
+                            <h5><i class="fas fa-microscope"></i> Detail Per Gambar</h5>
+                        <div class="metrics" id="embedMetrics"></div>
+                    </div>
+                        
+                        <div class="metrics-explanation">
+                            <h5><i class="fas fa-info-circle"></i> Penjelasan Metrik</h5>
+                            <div class="explanation-grid">
+                                <div class="explanation-item">
+                                    <div class="explanation-header">
+                                        <i class="fas fa-signal"></i>
+                                        <strong>PSNR (Peak Signal-to-Noise Ratio)</strong>
+                                    </div>
+                                    <p>Mengukur kualitas gambar setelah embedding. Nilai lebih tinggi menunjukkan kualitas yang lebih baik.</p>
+                                    <div class="scale">
+                                        <span class="scale-item good">Excellent: > 40 dB</span>
+                                        <span class="scale-item fair">Good: 30-40 dB</span>
+                                        <span class="scale-item poor">Fair: < 30 dB</span>
+                                    </div>
+                                </div>
+                                <div class="explanation-item">
+                                    <div class="explanation-header">
+                                        <i class="fas fa-calculator"></i>
+                                        <strong>MSE (Mean Squared Error)</strong>
+                                    </div>
+                                    <p>Mengukur rata-rata kuadrat kesalahan antara gambar asli dan watermarked. Nilai lebih rendah lebih baik.</p>
+                                    <div class="scale">
+                                        <span class="scale-item good">Excellent: < 10</span>
+                                        <span class="scale-item fair">Good: 10-50</span>
+                                        <span class="scale-item poor">Fair: > 50</span>
+                                    </div>
+                                </div>
+                            </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- New Download Tab -->
+                <div class="results-tab-pane" id="tab-download">
+                    <div class="download-container">
+                        <div class="download-header">
+                            <h4><i class="fas fa-download"></i> Download File & Laporan</h4>
+                            <p>Unduh dokumen hasil watermarking dan laporan lengkap proses</p>
+                        </div>
+                        
+                        <div class="download-sections">
+                            <!-- Main Document Download -->
+                            <div class="download-section main-download">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="fas fa-file-text"></i>
+                                    </div>
+                                    <div class="section-info">
+                                        <h5>Dokumen Utama</h5>
+                                        <p>File dengan watermark terintegrasi</p>
+                                    </div>
+                                    <div class="section-status">
+                                        <span class="status-badge status-success">✓ Siap</span>
+                                    </div>
+                                </div>
+                                <div class="download-options">
+                                    <button class="download-btn primary" id="downloadMainDoc">
+                                        <div class="btn-icon">
+                                            <i class="fas fa-download"></i>
+                                        </div>
+                                        <div class="btn-content">
+                                            <span class="btn-title">Download Dokumen</span>
+                                            <span class="btn-desc" id="mainDocSize">Estimasi ukuran: --</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Report Downloads -->
+                            <div class="download-section reports-download">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <div class="section-info">
+                                        <h5>Laporan Analisis</h5>
+                                        <p>Detail metrik dan proses embedding</p>
+                                    </div>
+                                    <div class="section-status">
+                                        <span class="status-badge status-success">✓ Tersedia</span>
+                                    </div>
+                                </div>
+                                <div class="download-options">
+                                    <button class="download-btn secondary" id="downloadPDFReport">
+                                        <div class="btn-icon">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </div>
+                                        <div class="btn-content">
+                                            <span class="btn-title">Laporan PDF</span>
+                                            <span class="btn-desc">Laporan lengkap dengan grafik</span>
+                                        </div>
+                                    </button>
+                                    <button class="download-btn secondary" id="downloadJSONReport">
+                                        <div class="btn-icon">
+                                            <i class="fas fa-code"></i>
+                                        </div>
+                                        <div class="btn-content">
+                                            <span class="btn-title">Data JSON</span>
+                                            <span class="btn-desc">Raw data untuk analisis</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Batch Download -->
+                            <div class="download-section batch-download">
+                                <div class="section-header">
+                                    <div class="section-icon">
+                                        <i class="fas fa-archive"></i>
+                                    </div>
+                                    <div class="section-info">
+                                        <h5>Download Lengkap</h5>
+                                        <p>Semua file dalam satu arsip</p>
+                                    </div>
+                                    <div class="section-status">
+                                        <span class="status-badge status-info">Optional</span>
+                                    </div>
+                                </div>
+                                <div class="download-options">
+                                    <button class="download-btn outline" id="downloadAll">
+                                        <div class="btn-icon">
+                                            <i class="fas fa-file-archive"></i>
+                                        </div>
+                                        <div class="btn-content">
+                                            <span class="btn-title">Download ZIP</span>
+                                            <span class="btn-desc">Dokumen + laporan + gambar</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Download History -->
+                        <div class="download-history">
+                            <h5><i class="fas fa-history"></i> Riwayat Download</h5>
+                            <div class="history-list" id="downloadHistory">
+                                <div class="history-empty">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Belum ada file yang didownload</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div> <!-- Close resultsPanel -->
+            </div> <!-- Close results-section-modern -->
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modern Vertical Layout Styles */
+
+/* Main Container */
+.embed-vertical-layout {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+/* Container Wrapper */
+.container-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Sticky Progress Header */
+.progress-header-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem 0;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.workflow-progress-modern {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.workflow-steps-horizontal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    gap: 2rem;
+}
+
+.step-modern {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    min-width: 200px;
+}
+
+.step-modern.active {
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+}
+
+.step-modern.completed {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+}
+
+.step-circle {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.step-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: white;
+}
+
+.step-title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.step-desc {
+    font-size: 0.875rem;
+    opacity: 0.8;
+}
+
+.step-connector-modern {
+    width: 40px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.step-connector-modern::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #3b82f6);
+    width: 60%;
+    border-radius: 2px;
+    animation: flow 2s ease-in-out infinite;
+}
+
+@keyframes flow {
+    0%, 100% { width: 60%; }
+    50% { width: 80%; }
+}
+
+.overall-progress {
+    text-align: center;
+    color: white;
+}
+
+.progress-bar-modern {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-fill-modern {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #60a5fa 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    position: relative;
+}
+
+.progress-fill-modern::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.progress-text-modern {
+    font-size: 0.875rem;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+/* Main Content Vertical */
+.embed-content-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* Modern Cards */
+.status-overview-card,
+.embedding-form-card,
+.progress-monitoring-card,
+.results-section-modern {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.status-overview-card:hover,
+.embedding-form-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Card Headers */
+.card-header-modern {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.card-icon-modern {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.card-icon-modern.processing {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.card-title-modern {
+    flex: 1;
+}
+
+.card-title-modern h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.card-title-modern p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.card-badge-modern {
+    flex-shrink: 0;
+}
+
+.status-indicator {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-indicator.preparing {
+    background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+    color: #92400e;
+}
+
+.status-indicator.processing {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.completed {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+}
+
+/* Status Grid */
+.status-grid-modern {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.status-item-modern {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.status-item-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #e5e7eb;
+}
+
+.status-item-modern.completed::before {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.status-item-modern.active::before {
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+}
+
+.status-item-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.status-icon-modern {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.status-icon-modern.pending {
+    background: #f3f4f6;
+    color: #9ca3af;
+}
+
+.status-icon-modern.ready {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    color: #1e40af;
+}
+
+.status-icon-modern.completed {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+}
+
+.status-icon-modern.disabled {
+    background: #f9fafb;
+    color: #d1d5db;
+}
+
+.status-content-modern {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.status-title-modern {
+    font-weight: 600;
+    color: #374151;
+    font-size: 1rem;
+}
+
+.status-desc-modern {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.status-check-modern {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Form Styling */
+.modern-form {
+    padding: 2rem;
+}
+
+/* Progress Monitoring */
+.progress-details-modern {
+    padding: 2rem;
+}
+
+.main-progress-section {
+    margin-bottom: 2rem;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.progress-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 1.125rem;
+}
+
+.progress-percentage {
+    font-weight: 700;
+    color: #3b82f6;
+    font-size: 1.25rem;
+}
+
+.progress-bar-large {
+    width: 100%;
+    height: 16px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.progress-fill-large {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #60a5fa 100%);
+    border-radius: 8px;
+    transition: width 0.5s ease;
+    position: relative;
+}
+
+.progress-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: glow 2s infinite;
+}
+
+@keyframes glow {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.progress-time-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+/* Process Steps */
+.process-steps-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.process-step-modern {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f9fafb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.process-step-modern.active {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #3b82f6;
+}
+
+.process-step-modern.completed {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #10b981;
+}
+
+.step-indicator-modern {
+    width: 40px;
+    height: 40px;
+    background: #e5e7eb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.process-step-modern.active .step-indicator-modern {
+    background: #3b82f6;
+    color: white;
+}
+
+.process-step-modern.completed .step-indicator-modern {
+    background: #10b981;
+    color: white;
+}
+
+.step-info-modern {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.step-name-modern {
+    font-weight: 600;
+    color: #374151;
+}
+
+.step-status-modern {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.step-progress-modern {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.mini-progress {
+    width: 100%;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.mini-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+/* Activity Log */
+.activity-log-modern {
+    background: #1f2937;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.log-header {
+    padding: 1rem 1.5rem;
+    background: #374151;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.log-content {
+    padding: 1rem 1.5rem;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875rem;
+}
+
+.log-entry {
+    display: flex;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    color: #d1d5db;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-time {
+    color: #10b981;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.log-message {
+    flex: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .workflow-steps-horizontal {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .step-connector-modern {
+        width: 3px;
+        height: 30px;
+        transform: rotate(90deg);
+    }
+    
+    .step-modern {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .status-grid-modern {
+        grid-template-columns: 1fr;
+    }
+    
+    .card-header-modern {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .container-wrapper {
+        padding: 0 0.5rem;
+    }
+    
+    .embed-content-vertical {
+        gap: 1.5rem;
+    }
+}
+
+/* Utilities for compatibility */
+.text-success { color: #10b981; }
+.text-danger { color: #ef4444; }
+.text-warning { color: #f59e0b; }
+.text-muted { color: #9ca3af; }
+
+/* JavaScript Compatibility Styles */
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 4px;
+}
+
+.alert {
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    border: 1px solid;
+    display: none;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #10b981;
+    color: #065f46;
+}
+
+.alert-error {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #ef4444;
+    color: #991b1b;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: #3b82f6;
+    color: #1e40af;
+}
+
+/* Progress Steps Compatibility */
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    gap: 1rem;
+}
+
+.progress-steps .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    flex: 1;
+    text-align: center;
+}
+
+.progress-steps .step-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.progress-steps .step.active {
+    color: #3b82f6;
+}
+
+.progress-steps .step.active .step-icon {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+    transform: scale(1.1);
+}
+
+.progress-steps .step.completed {
+    color: #10b981;
+}
+
+.progress-steps .step.completed .step-icon {
+    background-color: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+/* Download Links Styling */
+.download-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.download-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.download-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.download-info {
+    flex: 1;
+}
+
+.download-name {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.download-type {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-download:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    color: white;
+    text-decoration: none;
+}
+
+/* QR Info Styling */
+.qr-info-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.qr-info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.qr-info-item.full-width {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.qr-info-label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+.qr-info-value {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 0.875rem;
+}
+
+.qr-result-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    border: 2px solid #e5e7eb;
+}
+
+/* Security Status Display */
+.security-status-display {
+    padding: 1rem;
+}
+
+.security-level {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.security-level-high {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    color: #065f46;
+    border: 1px solid #10b981;
+}
+
+.security-level-standard {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    color: #1e40af;
+    border: 1px solid #3b82f6;
+}
+
+.security-details {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.security-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.security-item label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+.binding-id {
+    font-family: 'Courier New', monospace;
+    background: #f3f4f6;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #374151;
+}
+
+/* Compatibility: Hide elements that are only for JS compatibility */
+#progressContainer[style*="display: block"] {
+    display: block !important;
+}
+
+#resultsPanel[style*="display: block"] {
+    display: block !important;
+}
+
+/* Form Section Styles for Vertical Layout */
+.form-section {
+    margin-bottom: 2rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.form-section:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.section-title h4 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.section-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.375rem 0.875rem;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.section-badge.optional {
+    background: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+}
+
+.section-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.section-description {
+    margin: 0;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-bottom: 1px solid #e5e7eb;
+    border-left: 4px solid #3b82f6;
+}
+
+.section-description p {
+    margin: 0;
+    color: #1e40af;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Form Elements within Sections */
+.form-group {
+    padding: 0 2rem 2rem;
+}
+
+.form-group:last-child {
+    padding-bottom: 2rem;
+}
+
+/* Action Summary in Form Card */
+.action-summary {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem;
+    margin-top: 0;
+}
+
+.action-summary h4 {
+    margin: 0 0 1.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #1e40af;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.summary-checklist {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e0f2fe;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.summary-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+.summary-item i {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Enhanced Modern Button */
+.btn-large {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    border: none;
+    padding: 1.25rem 2rem;
+    border-radius: 16px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-large:disabled {
+    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-large:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+}
+
+.btn-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    position: relative;
+    z-index: 2;
+}
+
+.btn-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 16px;
+}
+
+.action-info {
+    text-align: center;
+    padding: 1rem;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(59, 130, 246, 0.1);
+}
+
+.action-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #1e40af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+/* Final Result Display Styles */
+.results-section-modern .results-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-radius: 16px;
+    border: 1px solid #bae6fd;
+}
+
+.results-section-modern .stat-item {
+    text-align: center;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid rgba(59, 130, 246, 0.1);
+    transition: all 0.3s ease;
+}
+
+.results-section-modern .stat-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.results-section-modern .stat-number {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #1e40af;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.results-section-modern .stat-label {
+    font-size: 0.875rem;
+    color: #3730a3;
+    font-weight: 600;
+}
+
+.processing-time {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+}
+
+/* Enhanced Tab Navigation */
+.results-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border: 1px solid #e5e7eb;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: #6b7280;
+    position: relative;
+    overflow: hidden;
+}
+
+.results-tab-btn.active {
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    color: white;
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.tab-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    transition: all 0.3s ease;
+}
+
+.results-tab-btn.active .tab-icon {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.tab-content {
+    flex: 1;
+    text-align: left;
+}
+
+.tab-title {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.tab-desc {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+.tab-badge {
+    background: #e5e7eb;
+    color: #6b7280;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.results-tab-btn.active .tab-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+/* Overview Hero Section */
+.overview-hero {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+}
+
+.hero-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+}
+
+.hero-content h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.hero-content p {
+    margin: 0 0 1.5rem 0;
+    font-size: 1rem;
+    opacity: 0.9;
+    line-height: 1.5;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.hero-actions .btn {
+    min-width: 160px;
+}
+
+/* Enhanced Overview Cards */
+.overview-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.overview-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid #f3f4f6;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.card-header .card-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.card-title h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.card-subtitle {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+/* Download Tab Styles */
+.download-sections {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.download-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.download-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.download-section .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.section-info {
+    flex: 1;
+}
+
+.section-info h5 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.section-info p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.download-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.download-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-weight: 500;
+    text-decoration: none;
+    min-width: 200px;
+}
+
+.download-btn.primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.download-btn.secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+}
+
+.download-btn.outline {
+    background: white;
+    color: #374151;
+    border: 2px solid #e5e7eb;
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.download-btn.secondary .btn-icon,
+.download-btn.outline .btn-icon {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.btn-content {
+    text-align: left;
+}
+
+.btn-title {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.btn-desc {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Metrics Tab Enhanced Styles */
+.metrics-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.metric-icon.psnr {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+}
+
+.metric-icon.mse {
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+}
+
+.metric-icon.quality {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #374151;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.25rem;
+}
+
+.metric-desc {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.explanation-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.explanation-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: #374151;
+}
+
+.scale {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.scale-item {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.scale-item.good {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.scale-item.fair {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.scale-item.poor {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* QR Preview Enhancements */
+.qr-preview-section {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.qr-thumbnail {
+    width: 80px;
+    height: 80px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.qr-details {
+    flex: 1;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border-radius: 6px;
+    border: 1px solid #f3f4f6;
+}
+
+.info-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.info-value {
+    font-size: 0.875rem;
+    color: #374151;
+    font-weight: 600;
+}
+
+.info-value.status-success {
+    color: #10b981;
+}
+
+.security-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.security-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0c4a6e;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid #7dd3fc;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .workflow-steps {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .step-connector {
+        width: 2px;
+        height: 30px;
+        transform: rotate(90deg);
+    }
+    
+    .results-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .metrics-overview {
+        grid-template-columns: 1fr;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-actions {
+        flex-direction: column;
+    }
+    
+    .download-options {
+        flex-direction: column;
+    }
+    
+    .scale {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-section h4 {
+    color: #374151;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .radio-group {
+        grid-template-columns: 1fr;
+    }
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding: 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.radio-option:hover {
+    border-color: #3b82f6;
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.radio-option input[type="radio"]:checked + .radio-indicator + span {
+    font-weight: 600;
+}
+
+.radio-option:has(input[type="radio"]:checked) {
+    border-color: #3b82f6;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    box-shadow: 0 2px 12px rgba(59, 130, 246, 0.15);
+}
+
+.radio-indicator {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    position: relative;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.radio-option input[type="radio"]:checked + .radio-indicator {
+    border-color: #3b82f6;
+    background-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.radio-option input[type="radio"]:checked + .radio-indicator::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    border-radius: 50%;
+    animation: radioSelect 0.2s ease-out;
+}
+
+@keyframes radioSelect {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.form-textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.2s;
+    min-height: 100px;
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    transform: translateY(-1px);
+}
+
+.input-helper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.capacity-info {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.qr-preview-section {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.qr-preview-container {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-top: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .qr-preview-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+.qr-preview-placeholder {
+    width: 180px;
+    height: 180px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.qr-preview-placeholder::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(203, 213, 225, 0.1) 10px,
+        rgba(203, 213, 225, 0.1) 20px
+    );
+    pointer-events: none;
+}
+
+.qr-preview-placeholder:hover {
+    border-color: #3b82f6;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.qr-preview-placeholder i {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.7;
+    z-index: 1;
+    position: relative;
+}
+
+.qr-preview-placeholder span {
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    z-index: 1;
+    position: relative;
+}
+
+#qrPreview img {
+    width: 180px;
+    height: 180px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+#qrPreview img:hover {
+    transform: scale(1.05);
+}
+
+.qr-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.qr-stats {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.qr-stats span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    transition: all 0.2s;
+}
+
+.qr-stats span:hover {
+    border-color: #3b82f6;
+    background-color: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.qr-stats span::before {
+    content: attr(data-label);
+    color: #6b7280;
+    font-weight: 400;
+}
+
+.qr-stats span span {
+    display: inline;
+    padding: 0;
+    background: none;
+    border: none;
+    font-weight: 600;
+    color: #3b82f6;
+    transform: none;
+    box-shadow: none;
+}
+
+.qr-stats span span:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.security-section {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: #3b82f6;
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+}
+
+.toggle-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.toggle-label {
+    flex: 1;
+}
+
+.toggle-title {
+    font-weight: 600;
+    color: #374151;
+    display: block;
+}
+
+.toggle-description {
+    font-size: 0.875rem;
+    color: #6b7280;
+    display: block;
+}
+
+.security-config {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.security-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .security-options-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+.security-option-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.security-option-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.option-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.option-header i {
+    color: #3b82f6;
+    font-size: 0.875rem;
+}
+
+.security-select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 0.875rem;
+    transition: border-color 0.2s;
+}
+
+.security-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.security-status-compact {
+    margin-top: 0.5rem;
+}
+
+.security-level {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background-color: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 6px;
+}
+
+.level-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.level-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.level-title {
+    font-weight: 600;
+    color: #1e40af;
+    font-size: 0.875rem;
+}
+
+.level-desc {
+    font-size: 0.75rem;
+    color: #3730a3;
+}
+
+.security-info-panel {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.info-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    font-weight: 500;
+    color: #475569;
+}
+
+.info-panel-header i {
+    color: #3b82f6;
+}
+
+.info-panel-content {
+    padding: 1rem;
+}
+
+.security-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: #475569;
+}
+
+.security-feature:last-child {
+    margin-bottom: 0;
+}
+
+.security-feature i {
+    color: #10b981;
+    font-size: 0.875rem;
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+}
+
+.validation-notice {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #fef7ec 0%, #fef3c7 100%);
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    margin-top: 1rem;
+}
+
+.notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: #f59e0b;
+    border-radius: 50%;
+    color: white;
+    flex-shrink: 0;
+}
+
+.notice-content {
+    flex: 1;
+}
+
+.notice-title {
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 0.25rem;
+}
+
+.notice-description {
+    font-size: 0.875rem;
+    color: #b45309;
+    line-height: 1.4;
+}
+
+.btn-large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-large::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-large:hover::before {
+    left: 100%;
+}
+
+.btn-large:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+.form-actions {
+    margin-top: 2rem;
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.progress-container {
+    margin: 2rem 0;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 4px;
+}
+
+.progress-text {
+    text-align: center;
+    color: #374151;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+}
+
+.step-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #e5e7eb;
+}
+
+.step.active {
+    color: #3b82f6;
+}
+
+.step.active .step-icon {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.step.completed {
+    color: #10b981;
+}
+
+.step.completed .step-icon {
+    background-color: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+.result-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #f9fafb;
+}
+
+.result-section h5 {
+    margin-bottom: 1rem;
+    color: #374151;
+    font-weight: 600;
+}
+
+/* Image comparison styles */
+.image-comparison-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.image-comparison-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.image-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .image-pair {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+}
+
+.image-container {
+    position: relative;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.image-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.image-container img:hover {
+    transform: scale(1.02);
+}
+
+.image-placeholder {
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    text-align: center;
+    padding: 1rem;
+}
+
+.image-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.image-metrics {
+    display: flex;
+    justify-content: space-around;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    font-size: 0.875rem;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    color: #374151;
+    font-weight: 500;
+}
+
+/* Clean up - legacy styles removed for vertical layout */
+
+/* Document Preview and Image Status */
+.document-preview {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    animation: slideInDown 0.3s ease-out;
+}
+
+@keyframes slideInDown {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.preview-header i {
+    color: #3b82f6;
+    font-size: 1.2em;
+}
+
+.preview-filename {
+    font-weight: 600;
+    color: #374151;
+    flex: 1;
+}
+
+.preview-size {
+    font-size: 0.875rem;
+    color: #6b7280;
+    background: #e5e7eb;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.image-status {
+    margin-top: 0.75rem;
+}
+
+.status-checking,
+.status-has-images,
+.status-no-images,
+.status-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 2px solid;
+    animation: statusFadeIn 0.4s ease-out;
+}
+
+@keyframes statusFadeIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.status-checking {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: #3b82f6;
+}
+
+.status-has-images {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #10b981;
+}
+
+.status-no-images {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+}
+
+.status-error {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #ef4444;
+}
+
+.status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    font-size: 1.1em;
+}
+
+.status-checking .status-icon {
+    background: #3b82f6;
+    color: white;
+}
+
+.status-has-images .status-icon {
+    background: #10b981;
+    color: white;
+}
+
+.status-no-images .status-icon {
+    background: #f59e0b;
+    color: white;
+}
+
+.status-error .status-icon {
+    background: #ef4444;
+    color: white;
+}
+
+.status-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.status-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+}
+
+.status-checking .status-title {
+    color: #1e40af;
+}
+
+.status-has-images .status-title {
+    color: #166534;
+}
+
+.status-no-images .status-title {
+    color: #92400e;
+}
+
+.status-error .status-title {
+    color: #991b1b;
+}
+
+.status-description {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: inherit;
+    opacity: 0.8;
+}
+
+#imageCount {
+    font-weight: 600;
+    color: #059669;
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+}
+
+.status-actions {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-status-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.btn-status-action:hover {
+    background: currentColor;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn-status-action i {
+    font-size: 0.875rem;
+}
+
+/* Enhanced Image Display Styles */
+.no-images-message {
+    text-align: center;
+    padding: 2rem;
+    color: #6b7280;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 8px;
+    border: 2px dashed #d1d5db;
+}
+
+.no-images-message i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.6;
+}
+
+.watermarked-container.watermark-success {
+    position: relative;
+    overflow: hidden;
+}
+
+.watermarked-container.watermark-success::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 49%, rgba(16, 185, 129, 0.1) 50%, transparent 51%);
+    pointer-events: none;
+    animation: successGlow 2s ease-in-out;
+}
+
+@keyframes successGlow {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+.original-label,
+.watermarked-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+}
+
+.original-label i {
+    color: #3b82f6;
+}
+
+.watermarked-label i {
+    color: #10b981;
+}
+
+.success-badge {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+}
+
+.method-badge {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(139, 92, 246, 0.2);
+}
+
+.steganography-info {
+    margin-top: 1rem;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.steganography-info .info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.steganography-info .info-content {
+    padding: 1rem;
+}
+
+.steganography-info .info-content p {
+    margin-bottom: 1rem;
+    color: #1e40af;
+    line-height: 1.5;
+    font-size: 0.875rem;
+}
+
+.steganography-features {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #1e40af;
+}
+
+.feature-item i {
+    color: #10b981;
+    font-size: 0.75rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .status-checking,
+    .status-has-images,
+    .status-no-images,
+    .status-error {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+    }
+    
+    .status-actions {
+        justify-content: center;
+    }
+    
+    .preview-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .steganography-features {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/embed.js') }}"></script>
+{% endblock %} 

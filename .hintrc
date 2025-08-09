@@ -1,0 +1,22 @@
+{
+  "extends": [
+    "development"
+  ],
+  "hints": {
+    "no-inline-styles": "off",
+    "css-prefix-order": "off"
+  },
+  "browserslist": [
+    "defaults",
+    "not ie 11",
+    "not and_chr <= 134",
+    "not and_ff <= 136",
+    "not chrome <= 134",
+    "not edge <= 134",
+    "not firefox <= 136",
+    "not ios_saf <= 18.3",
+    "not opera <= 117",
+    "not safari <= 18.3",
+    "not samsung <= 27"
+  ]
+}
